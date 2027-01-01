@@ -3,7 +3,7 @@ import { createHash } from 'crypto'
 import PhoneNumber from 'awesome-phonenumber'
 import { canLevelUp, xpRange } from '../lib/levelling.js'
 
-let handler = async (m, { conn, args, usedPrefix, participants }) => {
+let handler = async (m, { conn, args, usedPrefix, participants = [] }) => {
   let users = Object.entries(global.db.data.users).map(([key, value]) => {
     return { ...value, jid: key }
   })
@@ -34,16 +34,7 @@ let handler = async (m, { conn, args, usedPrefix, participants }) => {
   })
 
   let sortedExp = users.map(toNumber('exp')).sort(sort('exp'))
-  let sortedLim = users.map(toNumber('credit')).sort(sort('credit'))
-  let sortedLevel = users.map(toNumber('level')).sort(sort('level'))
-  let sortedBank = users.map(toNumber('bank')).sort(sort('bank'))
-  let sortedRank = users.map(toNumber('role')).sort(sort('role'))
-
   let usersExp = sortedExp.map(enumGetKey)
-  let usersLim = sortedLim.map(enumGetKey)
-  let usersLevel = sortedLevel.map(enumGetKey)
-  let usersBank = sortedBank.map(enumGetKey)
-  let usersRank = sortedRank.map(enumGetKey)
 
   let len =
     args[0] && args[0].length > 0
@@ -71,13 +62,7 @@ ${sortedExp
 *You are at ${usersExp.indexOf(m.sender) + 1} out of total ${usersExp.length} members*`.trim()
 
   conn.reply(m.chat, text, m, {
-    mentions: [
-      ...usersExp.slice(0, len),
-      ...usersLevel.slice(0, len),
-      ...usersLim.slice(0, len),
-      ...usersBank.slice(0, len),
-      ...usersRank.slice(0, len),
-    ].filter(v => !participants.some(p => areJidsSameUser(v, p.id))),
+    mentions: usersExp.slice(0, len).filter(jid => participants.some(p => areJidsSameUser(jid, p.id))),
   })
 }
 
