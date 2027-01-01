@@ -5,13 +5,15 @@ let handler = async (m, { conn }) => {
   ).json()
   let cita = data[Math.floor(Math.random() * data.length)]
 
-  let cowi = await (await fetch(cita.cowo)).buffer()
+  if (!cita?.cowo || !cita?.cewe) return m.reply('No pair available.')
+  const pair = await Promise.all([fetch(cita.cowo), fetch(cita.cewe)])
+  if (pair.some(response => !response.ok)) return m.reply('Could not load both images.')
+  const [cowi, ciwi] = await Promise.all(pair.map(response => response.buffer()))
   await conn.sendFile(m.chat, cowi, '', '♂️', m)
-  let ciwi = await (await fetch(cita.cewe)).buffer()
   await conn.sendFile(m.chat, ciwi, '', '♀️', m)
 }
 handler.help = ['ppcouple', 'ppcp']
 handler.tags = ['img']
-handler.command = ['couplepp', 'ppcouple']
+handler.command = ['couplepp', 'ppcouple', 'ppcp']
 
 export default handler
