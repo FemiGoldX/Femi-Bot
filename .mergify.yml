@@ -1,0 +1,4 @@
+merge_protections_settings:
+  auto_merge_conditions:
+    - "number >= 45"
+    - "number <= 81"
