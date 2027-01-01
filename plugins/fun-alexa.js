@@ -14,6 +14,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
   const json = await res.json()
 
+  if (!res.ok || !json?.result?.response) return m.reply('No answer available. Please try again.')
   let reply = json.result.response
   m.reply(reply)
 }
