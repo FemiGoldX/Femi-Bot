@@ -1,7 +1,9 @@
 let handler = async (m, { conn, text, participants }) => {
   let users = participants.map(u => u.id).filter(v => v !== conn.user.jid)
   if (!m.quoted) throw `✳️ Reply to a message`
-  conn.sendMessage(m.chat, { forward: m.quoted.fakeObj, mentions: users })
+  const forward = m.quoted.fakeObj ?? m.quoted.vM
+  if (!forward) throw 'Cannot forward this message.'
+  return conn.sendMessage(m.chat, { forward, mentions: users })
 }
 
 handler.help = ['totag']
