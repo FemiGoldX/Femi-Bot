@@ -11,8 +11,9 @@ const handler = async (m, { conn, args, usedPrefix }) => {
     disappearingmode: [WA_DEFAULT_EPHEMERAL, 0, 86400, 604800, 7776000],
   }
 
-  const typeNumber = parseInt(args[0])
-  const valueNumber = parseInt(args[1])
+  const option = value => /^\d+$/.test(value) ? Number(value) : NaN
+  const typeNumber = option(args[0])
+  const valueNumber = option(args[1])
 
   const typeKeys = Object.keys(validValues)
 
