@@ -9,12 +9,15 @@ let handler = async (m, { conn, usedPrefix, command }) => {
   let anu = (await axios.get('https://raw.githubusercontent.com/Amrit9304/work/main/work.json'))
     .data
   let res = pickRandom(anu)
-  global.db.data.users[m.sender].credit += earn
+  const worker = global.db.data.users[m.sender]
+  if (!res?.wrk) throw 'No jobs available.'
+  if (Date.now() - worker.lastwork < 600000) throw 'You have already worked.'
+  worker.lastwork = Date.now()
+  worker.credit += earn
 
   m.reply(`
 ‣ ${res.wrk} ${earn} gold
 `)
-  global.db.data.users[m.sender].lastwork = new Date() * 1
 }
 handler.help = ['work']
 handler.tags = ['economy']
