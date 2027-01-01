@@ -14,7 +14,8 @@ let handler = async (m, { conn }) => {
       •───── ୨❀୧ ─────•
     `
 
-    conn.sendFile(m.chat, json.thumbnail, 'thumbnail.jpg', techNews, m)
+    if (!json.thumbnail) return m.reply(techNews)
+    await conn.sendFile(m.chat, json.thumbnail, 'thumbnail.jpg', techNews, m)
 
     m.react(done)
   } catch (e) {
