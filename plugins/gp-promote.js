@@ -31,7 +31,8 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
   try {
     let user = `${number}@s.whatsapp.net`;
-    await conn.groupParticipantsUpdate(m.chat, [user], 'promote');
+    const [result] = await conn.groupParticipantsUpdate(m.chat, [user], 'promote');
+    if (Number(result?.status) !== 200) return m.reply('❌ Failed to promote user');
     m.reply(`✅ User promoted`);
   } catch (e) {
     console.error(e);
