@@ -21,7 +21,12 @@ if (m.message.buttonsResponseMessage) {
 } else if (m.message.listResponseMessage) {
   id = m.message.listResponseMessage.singleSelectReply?.selectedRowId
 } else if (m.message.interactiveResponseMessage) {
-  id = JSON.parse(m.message.interactiveResponseMessage.nativeFlowResponseMessage.paramsJson).id
+  try {
+    id = JSON.parse(m.message.interactiveResponseMessage.nativeFlowResponseMessage?.paramsJson)?.id
+  } catch {
+    return
+  }
+  if (typeof id !== 'string' || !id.trim()) return
 }
   let text = m.message.buttonsResponseMessage?.selectedDisplayText || m.message.templateButtonReplyMessage?.selectedDisplayText || m.message.listResponseMessage?.title
   let isIdMessage = false, usedPrefix
