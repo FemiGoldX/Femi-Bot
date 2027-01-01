@@ -11,22 +11,26 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
     throw '⚠️ PLEASE GIVE A VALID URL.'
   }
 
-  let url = `https://api.guruapi.tech/fbvideo?url=${args[0]}`
+  let url = `https://api.guruapi.tech/fbvideo?url=${encodeURIComponent(args[0])}`
 
   m.react(rwait)
 
   try {
-    const result = await fetch(url)
+    const metadata = await fetch(url)
+    if (!metadata.ok) throw Error('Metadata unavailable')
+    const result = await metadata.json()
+    if (!result?.result?.hd) throw Error('No video available')
     const tex = `
 ⊱ ─── {* GURU FBDL*} ─── ⊰
 ↳ *VIDEO TITLE:* ${result.result.title}
 ⊱ ────── {⋆♬⋆} ────── ⊰`
 
     const response = await fetch(result.result.hd)
+    if (!response.ok) throw Error('Media unavailable')
     const arrayBuffer = await response.arrayBuffer()
     const videoBuffer = Buffer.from(arrayBuffer)
 
-    conn.sendFile(m.chat, videoBuffer, 'fb.mp4', tex, m)
+    await conn.sendFile(m.chat, videoBuffer, 'fb.mp4', tex, m)
     m.react(done)
   } catch (error) {
     console.log(error)
