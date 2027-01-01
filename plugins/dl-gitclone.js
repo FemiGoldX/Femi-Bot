@@ -5,7 +5,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     throw `where is the github link?\n\n📌 Example : ${usedPrefix + command} https://github.com/Guru322/api`
   if (!regex.test(args[0])) throw '⚠️ link incorrect'
   let [_, user, repo] = args[0].match(regex) || []
-  repo = repo.replace(/.git$/, '')
+  repo = repo.split(/[/?#]/, 1)[0].replace(/\.git$/i, '')
   let url = `https://api.github.com/repos/${user}/${repo}/zipball`
   let filename = (await fetch(url, { method: 'HEAD' })).headers
     .get('content-disposition')
