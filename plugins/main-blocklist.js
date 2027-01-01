@@ -9,10 +9,7 @@ let handler = async (m, { conn }) => {
       txt += '└───────────'
       return conn.reply(m.chat, txt, m, { mentions: await conn.parseMention(txt) })
     })
-    .catch(err => {
-      console.log(err)
-      throw 'no numbers blocked'
-    })
+
 }
 
 handler.help = ['blocklist']
