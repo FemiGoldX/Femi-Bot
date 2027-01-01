@@ -1,11 +1,11 @@
 import fetch from 'node-fetch'
 
-let handler = async (m, { conn, args }) => {
+let handler = async (m, { conn, args, text }) => {
   if (!args[0]) {
     return conn.reply(m.chat, 'Please provide some text to generate the code image.', m)
   }
 
-  let codeText = args.join(' ')
+  const codeText = text ?? args.join(' ')
 
   try {
     let response = await fetch('https://carbonara.solopov.dev/api/cook', {
@@ -24,7 +24,7 @@ let handler = async (m, { conn, args }) => {
     }
 
     let imageBuffer = await response.buffer()
-    conn.sendFile(m.chat, imageBuffer, 'code.png', 'Here is the code image:', m)
+    await conn.sendFile(m.chat, imageBuffer, 'code.png', 'Here is the code image:', m)
   } catch (error) {
     console.error(error)
     conn.reply(m.chat, 'An error occurred while generating the code image.', m)
