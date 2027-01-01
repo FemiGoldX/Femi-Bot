@@ -5,8 +5,10 @@ let handler = async (m, { command, conn, usedPrefix }) => {
       `https://raw.githubusercontent.com/Guru322/api/Guru/BOT-JSON/anime-${command}.json`
     )
   ).data
-  let haha = await res[Math.floor(res.length * Math.random())]
-  conn.sendFile(m.chat, haha, 'error.jpg', `_${command}_`, m)
+  const images = Array.isArray(res) ? res.filter(url => typeof url === 'string' && url.trim()) : []
+  if (!images.length) return m.reply('No wallpapers available.')
+  const image = images[Math.floor(images.length * Math.random())]
+  return conn.sendFile(m.chat, image, 'wallpaper.jpg', `_${command}_`, m)
   //conn.sendButton(m.chat, `_${command}_`.trim(), author, haha, [['🔄 NEXT 🔄', `${usedPrefix + command}`]], m)
 }
 handler.command = handler.help = [
