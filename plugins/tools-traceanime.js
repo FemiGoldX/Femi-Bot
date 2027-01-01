@@ -7,7 +7,7 @@ let handler = async (m, { conn }) => {
     let mime = (q.msg || q).mimetype || q.mediaType || ''
 
     if (!mime.startsWith('image')) {
-      throw '*Respond to an image*'
+      return m.reply('*Respond to an image*')
     }
 
     let data = await q.download()
@@ -20,7 +20,7 @@ let handler = async (m, { conn }) => {
     let result = await response.json()
     console.log('API Response:', result)
 
-    if (!result || result.error || result.result.length === 0) {
+    if (!result || result.error || !result.result?.length) {
       throw '*Error: Could not track the anime.*'
     }
 
