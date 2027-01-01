@@ -4,7 +4,7 @@ let elementHandler = async (m, { conn, text }) => {
   if (!text) throw 'Please provide an element symbol or name'
 
   try {
-    let res = await fetch(`https://api.popcat.xyz/periodic-table?element=${text}`)
+    let res = await fetch(`https://api.popcat.xyz/periodic-table?element=${encodeURIComponent(text)}`)
 
     if (!res.ok) {
       throw new Error(`API request failed with status ${res.status}`)
@@ -25,10 +25,9 @@ let elementHandler = async (m, { conn, text }) => {
      • *Discovered By:* ${json.discovered_by}\n
      • *Summary:* ${json.summary}`
 
-    conn.sendFile(m.chat, json.image, 'element.jpg', elementInfo, m)
+    await conn.sendFile(m.chat, json.image, 'element.jpg', elementInfo, m)
   } catch (error) {
-    console.error(error)
-    // Handle the error appropriately
+    return m.reply('Could not retrieve element information. Please try again later.')
   }
 }
 
