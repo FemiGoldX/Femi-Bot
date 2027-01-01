@@ -1,6 +1,7 @@
 import fetch from 'node-fetch'
 
 let subredditHandler = async (m, { conn, text }) => {
+  text = text?.trim().replace(/^\/?r\//i, '')
   if (!text) throw 'Please provide a subreddit name'
 
   try {
@@ -34,7 +35,7 @@ let subredditHandler = async (m, { conn, text }) => {
     }
   } catch (error) {
     console.error(error)
-    // Handle the error appropriately
+    return m.reply('Unable to retrieve this subreddit.')
   }
 }
 
