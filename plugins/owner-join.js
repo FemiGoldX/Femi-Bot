@@ -22,7 +22,9 @@ let handler = async (m, { conn, text, usedPrefix, command, args, participants, i
   if (!code) throw `✳️ Link invalid`
   if (!args[1])
     throw `📌 Missing number of days\n\n Example:\n *${usedPrefix + command}* <linkwa> 2`
-  if (isNaN(args[1])) throw `✳️ Number only, representing the days the bot will be in the group!`
+  const days = Number(args[1])
+  if (!Number.isSafeInteger(days) || days < 1 || !Number.isSafeInteger(days * 86400000 + Date.now()))
+    throw 'Enter a positive number of days.'
   let owbot = global.owner[1]
   m.reply(`😎 Wait 3 seconds, I will join the group`)
   await delay(3000)
@@ -34,8 +36,8 @@ let handler = async (m, { conn, text, usedPrefix, command, args, participants, i
     let e = await d.filter(v => v.endsWith(owbot + '@s.whatsapp.net'))
     let nDays = 86400000 * args[1]
     let now = new Date() * 1
-    if (now < global.db.data.chats[res].expired) global.db.data.chats[res].expired += nDays
-    else global.db.data.chats[res].expired = now + nDays
+    const chat = global.db.data.chats[res] ??= {}
+    chat.expired = Math.max(now, Number(chat.expired) || 0) + nDays
     if (e.length)
       await m.reply(
         `✅ I successfully joined the group \n\n≡ group info \n\n *Name :* ${await conn.getName(res)}\n\nThe bot will exit automatically after \n\n${msToDate(global.db.data.chats[res].expired - now)}`
@@ -98,7 +100,7 @@ ${usedPrefix}help
 }
 handler.help = ['join <chat.whatsapp.com> <dias>']
 handler.tags = ['owner']
-handler.command = ['join', 'invite']
+handler.command = ['join']
 
 //handler.owner = true
 
