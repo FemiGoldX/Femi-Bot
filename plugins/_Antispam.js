@@ -72,8 +72,8 @@ export async function before(m) {
       )
     }
   } else {
-    // If the time difference is greater than or equal to 10 seconds, reset the sender's spam count.
-    this.spam[m.sender].count = 0
+    // This message starts the next burst after a quiet interval.
+    this.spam[m.sender].count = 1
   }
 
   // Update the 'lastspam' timestamp to the current time for the sender.
