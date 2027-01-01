@@ -9,7 +9,7 @@ let handler = async (m, { conn, text }) => {
     const results = response.data
 
     if (results.length === 0) {
-      throw 'No results found for the given query.'
+      return m.reply('No results found for the given query.')
     }
 
     const firstResult = results[0]
@@ -23,7 +23,8 @@ let handler = async (m, { conn, text }) => {
 
     `
 
-    conn.sendFile(m.chat, firstResult.thumbnail, 'yts.jpeg', message, m)
+    if (!firstResult.thumbnail) return m.reply(message)
+    await conn.sendFile(m.chat, firstResult.thumbnail, 'yts.jpeg', message, m)
   } catch (error) {
     console.error(error)
     throw 'An error occurred while searching for YouTube videos.'
