@@ -13,9 +13,10 @@ let handler = async (m, { conn, text }) => {
     throw `An error occurred: ${json.error}`
   }
 
-  let link = json.data[0].link
+  const link = json?.data?.[0]?.link
+  if (!link) return m.reply('No matching manhwa found.')
 
-  const url2 = `https://asura.guruapi.tech/asura/details?url=${link}`
+  const url2 = `https://asura.guruapi.tech/asura/details?url=${encodeURIComponent(link)}`
 
   let response2 = await fetch(url2)
   let json2 = await response2.json()
@@ -41,6 +42,6 @@ let handler = async (m, { conn, text }) => {
 
 handler.help = ['manhwa']
 handler.tags = ['anime']
-handler.command = /^manhwa/i
+handler.command = /^manhwa$/i
 
 export default handler
