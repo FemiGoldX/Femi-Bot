@@ -6,6 +6,7 @@ const handler = async (m, { conn, command, text, args, usedPrefix }) => {
   conn.gogleit = conn.gogleit ? conn.gogleit : {}
   await conn.reply(m.chat, wait, m)
   const result = await googleresult(text)
+  if (!result?.allLinks?.length) return m.reply('No search results available.')
   const infoText = `✦ ──『 *GOOGLE SEARCH* 』── ⚝ \n\n [ ⭐ Reply the number of the desired search result to get the screenshot of the website]. \n\n`
   const orderedLinks = result.allLinks.map((linkk, index) => {
     const sectionNumber = index + 1
@@ -36,7 +37,7 @@ handler.before = async (m, { conn }) => {
   if (!m.quoted || m.quoted.id !== key.id || !m.text) return
   const choice = m.text.trim()
   const inputNumber = Number(choice)
-  if (inputNumber >= 1 && inputNumber <= result.allLinks.length) {
+  if (Number.isInteger(inputNumber) && inputNumber >= 1 && inputNumber <= result.allLinks.length) {
     const selectedUrl = result.allLinks[inputNumber - 1].url
     console.log('selectedUrl', selectedUrl)
 
@@ -55,7 +56,7 @@ handler.before = async (m, { conn }) => {
   }
 }
 
-handler.help = ['play']
+handler.help = ['google']
 handler.tags = ['downloader']
 handler.command = /^(google)$/i
 handler.limit = true
@@ -65,7 +66,7 @@ async function googleresult(query) {
   try {
     const res = await googleIt({ query })
 
-    if (!res.length) return 'Sorry, no video results were found for this search.'
+    if (!res.length) return { allLinks: [] }
 
     const allLinks = res.map(video => ({
       title: video.title,
@@ -74,6 +75,6 @@ async function googleresult(query) {
 
     return { allLinks }
   } catch (error) {
-    return 'Error: ' + error.message
+    throw error
   }
 }
