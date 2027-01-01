@@ -3,8 +3,9 @@ import fetch from 'node-fetch'
 let handler = async (m, { conn, args, text }) => {
   if (!text) throw '*Please provide a URL or link to shorten.*'
 
-  let shortUrl1 = await (await fetch(`https://tinyurl.com/api-create.php?url=${args[0]}`)).text()
-
+  const response = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(args[0])}`)
+  if (!response.ok) throw 'Short link service unavailable.'
+  const shortUrl1 = (await response.text()).trim()
   if (!shortUrl1) throw `*Error: Could not generate a short URL.*`
 
   let done =
@@ -15,7 +16,7 @@ let handler = async (m, { conn, args, text }) => {
 
 handler.help = ['tinyurl', 'shorten'].map(v => v + ' <link>')
 handler.tags = ['tools']
-handler.command = /^(tinyurl|short|acortar|corto)$/i
+handler.command = /^(tinyurl|shorten|short|acortar|corto)$/i
 handler.fail = null
 
 export default handler
