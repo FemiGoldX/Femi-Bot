@@ -12,7 +12,7 @@ let handler = async (m, { conn, text }) => {
     throw `An error occurred: ${json.message}`
   }
 
-  if (!json.list.length) {
+  if (!Array.isArray(json?.list) || !json.list.length) {
     throw 'Word not found in the dictionary.'
   }
 
@@ -21,11 +21,11 @@ let handler = async (m, { conn, text }) => {
   const example = firstEntry.example ? `*Example:* ${firstEntry.example}` : ''
 
   const message = `*Word:* ${text}\n*Definition:* ${definition}\n${example}`
-  conn.sendMessage(m.chat, { text: message }, 'extendedTextMessage', { quoted: m })
+  await conn.sendMessage(m.chat, { text: message }, { quoted: m })
 }
 
 handler.help = ['define <word>']
 handler.tags = ['tools']
-handler.command = /^define/i
+handler.command = /^define$/i
 
 export default handler
