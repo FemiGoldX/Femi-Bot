@@ -22,7 +22,7 @@ let handler = async (m, { conn, text }) => {
 *Description:* ${json.description}
 `
 
-  conn.sendMessage(m.chat, { text: message }, 'extendedTextMessage', { quoted: m })
+  return conn.sendMessage(m.chat, { text: message }, { quoted: m })
 }
 
 handler.help = ['pokedex <pokemon>']
