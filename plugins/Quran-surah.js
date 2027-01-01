@@ -4,7 +4,7 @@ import { translate } from '@vitalets/google-translate-api'
 let quranSurahHandler = async (m, { conn }) => {
   try {
     // Extract the surah number or name from the command text.
-    let surahInput = m.text.split(' ')[1]
+    let surahInput = m.text.trim().split(/\s+/).slice(1).join(' ')
 
     if (!surahInput) {
       throw new Error(`Please specify the surah number or name`)
