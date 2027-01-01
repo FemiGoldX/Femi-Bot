@@ -1,14 +1,16 @@
 let handler = async (m, { conn, usedPrefix, command }) => {
   if (!m.quoted) throw `✳️ Reply to the message you want to delete`
-  try {
-    let delet = m.message.extendedTextMessage.contextInfo.participant
-    let bang = m.message.extendedTextMessage.contextInfo.stanzaId
-    return conn.sendMessage(m.chat, {
-      delete: { remoteJid: m.chat, fromMe: false, id: bang, participant: delet },
-    })
-  } catch {
-    return conn.sendMessage(m.chat, { delete: m.quoted.vM.key })
-  }
+  const key = m.quoted.vM?.key ?? m.quoted.fakeObj?.key
+  const context = m.message?.extendedTextMessage?.contextInfo
+  const id = key?.id ?? m.quoted.id ?? context?.stanzaId
+  if (!id) throw 'Missing quoted message ID'
+  return conn.sendMessage(m.chat, {
+    delete: {
+      remoteJid: m.chat, id,
+      fromMe: key?.fromMe ?? Boolean(m.quoted.fromMe),
+      participant: key?.participant ?? context?.participant ?? m.quoted.sender,
+    },
+  })
 }
 handler.help = ['delete']
 handler.tags = ['group']
