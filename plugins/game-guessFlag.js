@@ -17,19 +17,29 @@ let handler = async (m, { conn, command, usedPrefix }) => {
       'https://raw.githubusercontent.com/BochilTeam/database/master/games/tebakbendera2.json'
     )
   ).json()
+  if (id in conn.tebakbendera) return
+  if (!Array.isArray(src) || !src.length) return m.reply('No flags available.')
   let json = src[Math.floor(Math.random() * src.length)]
   let caption = `*${command.toUpperCase()}*
 Timeout *${(timeout / 1000).toFixed(2)} second*
 use ${usedPrefix}fhint for hint
 Reward: ${poin} XP
     `.trim()
+  const pending = [{}, json, poin]
+  conn.tebakbendera[id] = pending
+  try {
+    pending[0] = await conn.sendFile(m.chat, json.img, '', caption, m)
+  } catch (error) {
+    delete conn.tebakbendera[id]
+    throw error
+  }
   conn.tebakbendera[id] = [
-    await conn.sendFile(m.chat, json.img, '', caption, m),
+    pending[0],
     json,
     poin,
     setTimeout(() => {
-      if (conn.tebakbendera[id])
-        conn.reply(m.chat, `Time's up!\nThe answer is *${json.name}*`, conn.tebakbendera[id][0])
+      if (conn.tebakbendera[id]?.[0] !== pending[0]) return
+      conn.reply(m.chat, `Time's up!\nThe answer is *${json.name}*`, conn.tebakbendera[id][0])
       delete conn.tebakbendera[id]
     }, timeout),
   ]
