@@ -77,6 +77,7 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
       rouletteBets[chatId] = []
     }
     rouletteBets[chatId].push({ user, amount, color })
+    if (rouletteBets[chatId].length === 1) runRoulette(chatId, conn)
     return `✅ Your bet of ${amount} gold on ${color} has been placed!`
   }
 
@@ -91,7 +92,6 @@ const handler = async (m, { conn, args, usedPrefix, command }) => {
   let response = betRoulette(m.sender, m.chat, amount, color)
 
   m.reply(response)
-  runRoulette(m.chat, conn)
 }
 
 handler.help = ['gamble <amount> <color(red/black)>']
