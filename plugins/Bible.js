@@ -6,7 +6,7 @@ const BASE_URL = 'https://bible-api.com'
 let bibleChapterHandler = async (m, { conn }) => {
   try {
     // Extract the chapter number or name from the command text.
-    let chapterInput = m.text.split(' ').slice(1).join('').trim()
+    let chapterInput = m.text.trim().split(/\s+/).slice(1).join(' ')
 
     if (!chapterInput) {
       throw new Error(`Please specify the chapter number or name. Example: -bible john 3:16`)
