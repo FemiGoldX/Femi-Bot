@@ -1,10 +1,10 @@
 import fetch from 'node-fetch'
 
-let handler = async (m, { text, usedPrefix, command }) => {
+let handler = async (m, { conn, text, usedPrefix, command }) => {
   if (!text) throw `✳️ *Example:*\n\n*${usedPrefix + command}* Am I ugly?`
 
   m.react('🫣')
-  conn.sendPresenceUpdate('composing', m.chat)
+  await conn.sendPresenceUpdate('composing', m.chat)
 
   let res = await fetch(
     `https://gurugpt.cyclic.app/gpt4?prompt=${encodeURIComponent(text)}&model=llama`
