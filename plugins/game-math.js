@@ -12,7 +12,7 @@ ${Object.keys(modes).join(' | ')}
 _📌Example : ${usedPrefix + command} normal_
 `.trim()
   let mode = args[0].toLowerCase()
-  if (!(mode in modes))
+  if (!Object.hasOwn(modes, mode))
     throw `
   🧮 available difficulties : 
   
