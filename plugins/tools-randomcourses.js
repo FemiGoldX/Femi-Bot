@@ -6,11 +6,12 @@ let handler = async (m, { conn }) => {
     if (!res.ok) throw await res.text()
     let json = await res.json()
 
-    if (!json.courses || json.courses.length < 5) throw 'Not enough courses found'
+    if (!Array.isArray(json.courses) || !json.courses.length) throw 'Not enough courses found'
 
     let courseData = '•───── ୨❀୧ ─────•\n'
 
-    for (let i = 0; i < 5; i++) {
+    const count = Math.min(5, json.courses.length)
+    for (let i = 0; i < count; i++) {
       let randomIndex = Math.floor(Math.random() * json.courses.length)
       let course = json.courses[randomIndex]
       // Remove the chosen course from the list so it's not chosen again
@@ -26,7 +27,7 @@ let handler = async (m, { conn }) => {
     m.react('🤩')
   } catch (e) {
     console.error(e)
-    m.react('error')
+    m.react('❌')
   }
 }
 handler.help = ['course', 'randomcourse']
