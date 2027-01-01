@@ -14,7 +14,7 @@ let imdbHandler = async (m, { conn, text }) => {
 
     console.log('JSON response:', json)
 
-    let ratings = json.ratings.map(rating => `• *${rating.source}:* ${rating.value}`).join('\n')
+    let ratings = (json.ratings ?? []).map(rating => `• *${rating.source}:* ${rating.value}`).join('\n')
 
     let movieInfo = `*Movie Information:*\n
      • *Title:* ${json.title}\n
@@ -43,10 +43,11 @@ let imdbHandler = async (m, { conn, text }) => {
      *Ratings:*\n${ratings}`
 
     // send the movie poster along with the movie information as caption
+    if (!json.poster || json.poster === 'N/A') return m.reply(movieInfo)
     await conn.sendFile(m.chat, json.poster, 'poster.jpg', movieInfo, m)
   } catch (error) {
     console.error(error)
-    // Handle the error appropriately
+    return m.reply('Unable to retrieve this movie.')
   }
 }
 
