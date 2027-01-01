@@ -11,6 +11,7 @@ let itunesHandler = async (m, { conn, text }) => {
     }
 
     let json = await res.json()
+    if (!json?.name) return m.reply('No matching track found.')
 
     console.log('JSON response:', json)
 
@@ -32,7 +33,7 @@ let itunesHandler = async (m, { conn, text }) => {
     }
   } catch (error) {
     console.error(error)
-    // Handle the error appropriately
+    return m.reply('The track lookup is unavailable.')
   }
 }
 
