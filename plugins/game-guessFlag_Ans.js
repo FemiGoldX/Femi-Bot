@@ -8,7 +8,7 @@ export async function before(m) {
     !m.quoted.isBaileys ||
     !m.text ||
     !/use.*fhint/i.test(m.quoted.text) ||
-    /.*hhint/i.test(m.text)
+    /^(?:[^\w\s])?fhint$/i.test(m.text.trim())
   )
     return !0
   this.tebakbendera = this.tebakbendera ? this.tebakbendera : {}
@@ -22,12 +22,12 @@ export async function before(m) {
     }
     let json = JSON.parse(JSON.stringify(this.tebakbendera[id][1]))
 
-    if (m.text.toLowerCase() == json.name.toLowerCase().trim()) {
+    if (m.text.trim().toLowerCase() == json.name.toLowerCase().trim()) {
       global.db.data.users[m.sender].exp += this.tebakbendera[id][2]
       this.reply(m.chat, `✅ *correct!*\n+${this.tebakbendera[id][2]} XP`, m)
       clearTimeout(this.tebakbendera[id][3])
       delete this.tebakbendera[id]
-    } else if (similarity(m.text.toLowerCase(), json.name.toLowerCase().trim()) >= threshold)
+    } else if (similarity(m.text.trim().toLowerCase(), json.name.toLowerCase().trim()) >= threshold)
       m.reply(`❗ *A Little More!*`)
     else this.reply(m.chat, `❌ *Wrong!*`, m)
   }
