@@ -2,7 +2,7 @@
 
 let handler = async (m, { conn, participants, groupMetadata }) => {
   const pp =
-    (await conn.profilePictureUrl(m.chat, 'image').catch(_ => null)) || './src/avatar_contact.png'
+    (await conn.profilePictureUrl(m.chat, 'image').catch(_ => null)) || './Assets/Gurulogo.jpg'
   const {
     isBanned,
     welcome,
@@ -19,7 +19,7 @@ let handler = async (m, { conn, participants, groupMetadata }) => {
   const owner =
     groupMetadata.owner ||
     groupAdmins.find(p => p.admin === 'superadmin')?.id ||
-    m.chat.split`-`[0] + '@s.whatsapp.net'
+    null
   let text = `
 ┌──「 *INFO GROUP* 」
 ▢ *♻️ID:*
@@ -29,7 +29,7 @@ let handler = async (m, { conn, participants, groupMetadata }) => {
 ▢ *👥Members* :
 • ${participants.length}
 ▢ *🤿Group Owner:*
-• @${owner.split('@')[0]}
+• ${owner ? '@' + owner.split('@')[0] : 'Unknown'}
 ▢ *🕵🏻‍♂️Admins:*
  ${listAdmin}
 ▢ *🪢 group configuration:*
@@ -49,7 +49,7 @@ let handler = async (m, { conn, participants, groupMetadata }) => {
    • ${groupMetadata.desc?.toString() || 'unknown'}
 `.trim()
   conn.sendFile(m.chat, pp, 'pp.jpg', text, m, false, {
-    mentions: [...groupAdmins.map(v => v.id), owner],
+    mentions: [...new Set([...groupAdmins.map(v => v.id), owner].filter(Boolean))],
   })
 }
 
