@@ -6,7 +6,7 @@ let handler = async (m, { conn, usedPrefix, args, command, text }) => {
 
   let res
   try {
-    res = await fetch(`https://api.guruapi.tech/xdown?url=${text}`)
+    res = await fetch(`https://api.guruapi.tech/xdown?url=${encodeURIComponent(text)}`)
   } catch (error) {
     throw `An error occurred: ${error.message}`
   }
@@ -38,4 +38,3 @@ handler.tags = ['downloader']
 handler.command = /^(twitter|xdl)$/i
 
 export default handler
-
