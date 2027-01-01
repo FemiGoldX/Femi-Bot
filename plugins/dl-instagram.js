@@ -13,22 +13,18 @@ let handler = async (m, { conn, usedPrefix, args, command, text }) => {
 
   let api_response = await res.json()
 
-  if (!api_response || !api_response.media) {
-    throw `No video or image found or Invalid response from API.`
-  }
+  const mediaArray = Array.isArray(api_response?.media)
+    ? api_response.media.filter(item => item?.url && ['video', 'photo', 'image'].includes(item.type))
+    : []
+  if (!mediaArray.length) throw 'No video or image found.'
 
-  const mediaArray = api_response.media
-
-  for (const mediaData of mediaArray) {
-    const mediaType = mediaData.type
-    const mediaURL = mediaData.url
-
+  for (const { type: mediaType, url: mediaURL } of mediaArray) {
     let cap = `HERE IS THE ${mediaType.toUpperCase()} >,<`
 
     if (mediaType === 'video') {
-      conn.sendFile(m.chat, mediaURL, 'instagram.mp4', cap, m)
-    } else if (mediaType === 'photo') {
-      conn.sendFile(m.chat, mediaURL, 'instagram.jpg', cap, m)
+      await conn.sendFile(m.chat, mediaURL, 'instagram.mp4', cap, m)
+    } else {
+      await conn.sendFile(m.chat, mediaURL, 'instagram.jpg', cap, m)
     }
   }
 }
