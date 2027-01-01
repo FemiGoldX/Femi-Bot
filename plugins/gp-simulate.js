@@ -20,7 +20,6 @@ let handler = async (m, { conn, usedPrefix, command, args: [event], text }) => {
   let who = mentions ? conn.parseMention(mentions) : []
   let part = who.length ? who : [m.sender]
   let act = false
-  m.reply(`✅ simulating ${event}...`)
   switch (event.toLowerCase()) {
     case 'add':
     case 'bienvenida':
@@ -48,12 +47,12 @@ let handler = async (m, { conn, usedPrefix, command, args: [event], text }) => {
     default:
       throw te
   }
-  if (act)
-    return conn.participantsUpdate({
-      id: m.chat,
-      participants: part,
-      action: act,
-    })
+  await conn.participantsUpdate({
+    id: m.chat,
+    participants: part,
+    action: act,
+  })
+  m.reply(`✅ Simulated ${event}`)
 }
 handler.help = ['simulate <event> @user']
 handler.tags = ['group']
