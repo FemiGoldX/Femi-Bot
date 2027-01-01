@@ -1,6 +1,8 @@
 import uploadtoimgur from '../lib/imgur.js'
 import fs from 'fs'
 import path from 'path'
+import { fileURLToPath } from 'node:url'
+import { randomUUID } from 'node:crypto'
 
 let handler = async m => {
   let q = m.quoted ? m.quoted : m
@@ -15,30 +17,20 @@ let handler = async m => {
     throw '✴️ Media size exceeds 10 MB. Please upload a smaller file.'
   }
 
-  let currentModuleDirectory = path.dirname(new URL(import.meta.url).pathname)
+  const format = /^(?:image\/(png|jpe?g|gif)|video\/(mp4))$/i.exec(mime)
+  if (!format) return m.reply(`♕ ${mediaBuffer.length} Byte(s) (Unknown)`)
 
-  let tmpDir = path.join(currentModuleDirectory, '../tmp')
-  if (!fs.existsSync(tmpDir)) {
-    fs.mkdirSync(tmpDir)
-  }
-
-  let mediaPath = path.join(tmpDir, `media_${Date.now()}.${mime.split('/')[1]}`)
+  const tmpDir = fileURLToPath(new URL('../tmp/', import.meta.url))
+  fs.mkdirSync(tmpDir, { recursive: true })
+  const mediaPath = path.join(tmpDir, `media_${randomUUID()}.${format[1] || format[2]}`)
   fs.writeFileSync(mediaPath, mediaBuffer)
-
-  let isTele = /image\/(png|jpe?g|gif)|video\/mp4/.test(mime)
-
-  if (isTele) {
-    let link = await uploadtoimgur(mediaPath)
-
+  try {
+    const link = await uploadtoimgur(mediaPath)
     const fileSizeMB = (mediaBuffer.length / (1024 * 1024)).toFixed(2)
-
-    m.reply(`✅ *Media Upload Successful*\n♕ *File Size:* ${fileSizeMB} MB\n♕ *URL:* ${link}`)
-  } else {
-    m.reply(`♕ ${mediaBuffer.length} Byte(s) 
-    ♕ (Unknown)`)
+    return m.reply(`✅ *Media Upload Successful*\n♕ *File Size:* ${fileSizeMB} MB\n♕ *URL:* ${link}`)
+  } finally {
+    fs.unlinkSync(mediaPath)
   }
-
-  fs.unlinkSync(mediaPath)
 }
 
 handler.help = ['tourl']
