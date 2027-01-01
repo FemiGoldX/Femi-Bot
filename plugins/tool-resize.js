@@ -7,9 +7,10 @@ let handler = async (m, { conn, usedPrefix, command, args, text }) => {
 
   if (!mime) throw '⚠️️ Reply to an image or video.'
   if (!text) throw '⚠️️ Enter the new file size for the image/video.'
-  if (isNaN(text)) throw '🔢 Only numbers are allowed.'
+  if (!/^\d+$/.test(text) || !Number.isSafeInteger(Number(text)) || Number(text) < 1)
+    throw 'Enter a positive whole number.'
 
-  if (!/image\/(jpe?g|png)|video|document/.test(mime)) throw '⚠️️ Unsupported format.'
+  if (!/^(image\/(jpe?g|png)$|video\/)/.test(mime)) throw '⚠️️ Unsupported format.'
 
   let img = await q.download()
   let url = await uploadImage(img)
