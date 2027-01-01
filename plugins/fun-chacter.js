@@ -1,11 +1,6 @@
 let handler = async (m, { conn, command, text, usedPrefix, participants }) => {
-  if (!text) throw 'Mention whose you want to check character'
-  const mentionedUser =
-    m.mentionedJid && m.mentionedJid[0]
-      ? m.mentionedJid[0]
-      : args[2]
-        ? args[2].replace(/[@ .+-]/g, '') + '@s.whatsapp.net'
-        : ''
+  const mentionedUser = m.mentionedJid?.[0] || m.quoted?.sender
+  if (!mentionedUser) return m.reply('Mention someone or reply to their message.')
   const userChar = [
     'Sigma',
     'Generous',
@@ -33,6 +28,6 @@ let handler = async (m, { conn, command, text, usedPrefix, participants }) => {
 }
 handler.help = ['character @tag']
 handler.tags = ['fun']
-handler.command = /^(character)/i
+handler.command = /^character$/i
 
 export default handler
