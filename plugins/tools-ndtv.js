@@ -9,8 +9,9 @@ let handler = async (m, { conn }) => {
     let data = await res.json()
     if (!data.news || !data.news.length) throw new Error('No news available.')
 
-    let randomCategoryIndex = Math.floor(Math.random() * data.news.length)
-    let newsCategory = data.news[randomCategoryIndex]
+    const available = data.news.filter(category => category?.articles?.length)
+    if (!available.length) throw new Error('No articles available.')
+    const newsCategory = available[Math.floor(Math.random() * available.length)]
     let articles = newsCategory.articles
 
     if (!articles.length) throw new Error('No news available in the selected category.')
@@ -29,7 +30,7 @@ let handler = async (m, { conn }) => {
     let thumbnail =
       'https://yt3.ggpht.com/-L8AxmJwZuy8/AAAAAAAAAAI/AAAAAAAAAAA/eZRzS7tRVX0/s900-c-k-no/photo.jpg'
 
-    conn.sendFile(m.chat, thumbnail, 'thumbnail.jpg', newsInfo, m)
+    await conn.sendFile(m.chat, thumbnail, 'thumbnail.jpg', newsInfo, m)
 
     m.react('✅')
   } catch (e) {
