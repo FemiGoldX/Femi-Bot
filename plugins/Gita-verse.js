@@ -3,11 +3,10 @@ import fetch from 'node-fetch'
 let gitaVerseHandler = async (m, { conn }) => {
   try {
     // Extract the verse number from the command text.
-    let verseNumber = m.text.split(' ')[1]
-
-    if (!verseNumber || isNaN(verseNumber)) {
-      verseNumber = Math.floor(Math.random() * 700) + 1
-    }
+    const input = m.text.trim().split(/\s+/)[1]
+    const verseNumber = input === undefined ? Math.floor(Math.random() * 700) + 1 : Number(input)
+    if (!Number.isInteger(verseNumber) || verseNumber < 1 || verseNumber > 700)
+      return m.reply('Enter a verse number from 1 to 700.')
 
     let res = await fetch(`https://gita-api.vercel.app/odi/verse/${verseNumber}`)
 
@@ -42,7 +41,7 @@ ${json.purport}`
     }
   } catch (error) {
     console.error(error)
-    // Handle the error appropriately
+    return m.reply('Could not retrieve this verse.')
   }
 }
 
